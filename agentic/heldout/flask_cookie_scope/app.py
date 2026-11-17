@@ -1,10 +1,11 @@
 import urllib.parse
 
 import werkzeug.urls
-from flask import Flask
 
 if not hasattr(werkzeug.urls, "url_quote"):
     werkzeug.urls.url_quote = urllib.parse.quote
+
+from flask import Flask
 
 app = Flask(__name__)
 app.config["SERVER_NAME"] = "example.test"
