@@ -6,11 +6,11 @@ from trading.alerts import alert, alert_critical, alert_info, alert_warning
 from trading.backtest import BacktestConfig, BacktestResult, run_backtest
 from trading.config import Mode, settings
 from trading.data import (
+    OHLCV,
     DataError,
     FundingData,
     MarketData,
     MarketDataFetcher,
-    OHLCV,
     OrderBookTop,
 )
 from trading.db import (
@@ -44,10 +44,14 @@ from trading.exchange import (
 from trading.execution import (
     ExecutionPlan,
     ExecutionResult,
+    HedgeResult,
     build_entry_orders,
     build_exit_orders,
+    close_hedge,
     execute_pair,
     execute_with_retry,
+    open_hedge,
+    reconcile,
 )
 from trading.features import generate_signal
 from trading.killswitch import HaltReason, HaltState, KillSwitch, kill_switch, setup_signal_handlers
@@ -104,8 +108,10 @@ __all__ = [
     "check_market_data_quality", "calculate_position_size", "check_rebalance_drift",
     "RiskCheck",
     # Execution
-    "ExecutionPlan", "ExecutionResult", "build_entry_orders", "build_exit_orders",
+    "ExecutionPlan", "ExecutionResult", "HedgeResult",
+    "build_entry_orders", "build_exit_orders",
     "execute_pair", "execute_with_retry",
+    "open_hedge", "close_hedge", "reconcile",
     # Portfolio
     "Portfolio", "PortfolioPosition",
     # Alerts
