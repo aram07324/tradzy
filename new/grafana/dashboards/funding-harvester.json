@@ -1,0 +1,228 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "funding-harvester",
+    "title": "Funding Harvester",
+    "timezone": "utc",
+    "schemaVersion": 38,
+    "version": 1,
+    "refresh": "10s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "type": "timeseries",
+        "title": "Equity Curve",
+        "gridPos": { "x": 0, "y": 0, "w": 12, "h": 7 },
+        "targets": [
+          {
+            "expr": "equity",
+            "legendFormat": "equity",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyUSD",
+            "decimals": 2
+          }
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Daily PnL",
+        "gridPos": { "x": 12, "y": 0, "w": 12, "h": 7 },
+        "targets": [
+          {
+            "expr": "daily_pnl",
+            "legendFormat": "daily PnL",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyUSD",
+            "decimals": 2
+          }
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Funding APR per Symbol",
+        "gridPos": { "x": 0, "y": 7, "w": 12, "h": 7 },
+        "targets": [
+          {
+            "expr": "funding_apr",
+            "legendFormat": "{{symbol}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 4
+          }
+        },
+        "options": {
+          "thresholds": [
+            {
+              "color": "green",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Liquidation Distance per Symbol",
+        "gridPos": { "x": 12, "y": 7, "w": 12, "h": 7 },
+        "targets": [
+          {
+            "expr": "liq_distance",
+            "legendFormat": "{{symbol}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 4
+          }
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Exposure vs Cap",
+        "gridPos": { "x": 0, "y": 14, "w": 12, "h": 7 },
+        "targets": [
+          {
+            "expr": "total_exposure",
+            "legendFormat": "total exposure",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyUSD",
+            "decimals": 2
+          }
+        },
+        "options": {
+          "thresholds": [
+            {
+              "color": "red",
+              "value": 100000
+            }
+          ]
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Margin Ratio",
+        "gridPos": { "x": 12, "y": 14, "w": 12, "h": 7 },
+        "targets": [
+          {
+            "expr": "margin_ratio",
+            "legendFormat": "margin ratio",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 2
+          }
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Open Positions",
+        "gridPos": { "x": 0, "y": 21, "w": 6, "h": 5 },
+        "targets": [
+          {
+            "expr": "open_positions",
+            "legendFormat": "open positions",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "decimals": 0
+          }
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Rebalance Count",
+        "gridPos": { "x": 6, "y": 21, "w": 6, "h": 5 },
+        "targets": [
+          {
+            "expr": "rebalances_total",
+            "legendFormat": "rebalances",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "decimals": 0
+          }
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Error Rate",
+        "gridPos": { "x": 12, "y": 21, "w": 6, "h": 5 },
+        "targets": [
+          {
+            "expr": "rate(errors_total[5m])",
+            "legendFormat": "errors / 5m",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short",
+            "decimals": 3
+          }
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Heartbeat Age",
+        "gridPos": { "x": 18, "y": 21, "w": 6, "h": 5 },
+        "targets": [
+          {
+            "expr": "heartbeat_age_seconds",
+            "legendFormat": "heartbeat age (s)",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "s",
+            "decimals": 0
+          }
+        },
+        "options": {
+          "thresholds": [
+            {
+              "color": "red",
+              "value": 300
+            }
+          ]
+        }
+      }
+    ],
+    "templating": {
+      "list": []
+    },
+    "annotations": {
+      "list": []
+    }
+  },
+  "overwrite": true
+}
