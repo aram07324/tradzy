@@ -63,7 +63,16 @@ from trading.risk import (
     check_market_data_quality,
     check_rebalance_drift,
 )
-from trading.screener import rank_symbols, screen_symbols
+from trading.screener import (
+    PositionState,
+    SymbolState,
+    annualize_funding,
+    entry_signal,
+    exit_signal,
+    net_hurdle,
+    rank_symbols,
+    screen_symbols,
+)
 
 __version__ = "0.1.0"
 
@@ -88,6 +97,8 @@ __all__ = [
     "generate_signal",
     # Screener
     "screen_symbols", "rank_symbols",
+    "entry_signal", "exit_signal", "net_hurdle", "annualize_funding",
+    "SymbolState", "PositionState",
     # Risk
     "check_daily_loss_halt", "check_drawdown_halt", "check_liquidation_distance",
     "check_market_data_quality", "calculate_position_size", "check_rebalance_drift",

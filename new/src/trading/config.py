@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     rebalance_drift: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.02")
     min_liq_distance: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.15")
 
+    # Entry/exit scoring
+    fee_round_trip_pct: Annotated[Decimal, Field(ge=0)] = Decimal("0.001")
+    expected_hold_days: Annotated[int, Field(gt=0)] = 1
+    consecutive_settlements_below_hurdle: Annotated[int, Field(ge=1)] = 2
+
     # Halt thresholds
     daily_loss_halt: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.02")
     drawdown_halt: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.10")
