@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     expected_hold_days: Annotated[int, Field(gt=0)] = 1
     consecutive_settlements_below_hurdle: Annotated[int, Field(ge=1)] = 2
 
+    # Sizing / margin
+    max_leverage: Annotated[Decimal, Field(gt=0)] = Decimal("3")
+    margin_ratio_floor: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.10")
+
     # Halt thresholds
     daily_loss_halt: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.02")
     drawdown_halt: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.10")
@@ -81,6 +85,8 @@ class Settings(BaseSettings):
         "min_liq_distance",
         "daily_loss_halt",
         "drawdown_halt",
+        "max_leverage",
+        "margin_ratio_floor",
         mode="before",
     )
     @classmethod
