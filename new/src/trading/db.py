@@ -104,6 +104,8 @@ async def get_pending_migrations() -> list[tuple[int, Path]]:
     current = await get_current_version()
     migrations = []
     for path in sorted(MIGRATIONS_DIR.glob("*.sql")):
+        if path.stem.endswith("_down"):
+            continue
         try:
             version = int(path.stem.split("_")[0])
             if version > current:
@@ -613,3 +615,59 @@ class HeartbeatsRepo:
             component,
         )
         return HeartbeatRow(**dict(row)) if row else None
+
+
+@dataclass(frozen=True, slots=True)
+class RawMarketDataRow:
+    id: int
+    symbol: str
+    source: str
+    payload: dict[str, Any] | None
+    fetched_at: Any
+
+
+class RawMarketDataRepo:
+    """Repository for market_data_raw table (raw exchange payloads)."""
+
+    @staticmethod
+    async def insert(
+        conn: asyncpg.Connection,
+        symbol: str,
+        source: str,
+        payload: dict[str, Any],
+    ) -> RawMarketDataRow:
+        row = await conn.fetchrow(
+            """
+            INSERT INTO market_data_raw (symbol, source, payload)
+            VALUES ($1, $2, $3)
+            RETURNING *
+            """,
+            symbol, source, payload,
+        )
+        return RawMarketDataRow(**dict(row))
+
+    @staticmethod
+    async def get_latest(
+        conn: asyncpg.Connection,
+        symbol: str,
+        source: str | None = None,
+    ) -> RawMarketDataRow | None:
+        if source:
+            row = await conn.fetchrow(
+                """
+                SELECT * FROM market_data_raw
+                WHERE symbol = $1 AND source = $2
+                ORDER BY fetched_at DESC LIMIT 1
+                """,
+                symbol, source,
+            )
+        else:
+            row = await conn.fetchrow(
+                """
+                SELECT * FROM market_data_raw
+                WHERE symbol = $1
+                ORDER BY fetched_at DESC LIMIT 1
+                """,
+                symbol,
+            )
+        return RawMarketDataRow(**dict(row)) if row else None
