@@ -15,6 +15,7 @@ Operating procedures for the unattended delta-neutral funding harvester
 8. [Responding to CRITICAL alerts](#responding-to-critical-alerts)
 9. [Exchange down](#exchange-down)
 10. [Health checks](#health-checks)
+11. [Live bring-up procedure](#live-bring-up-procedure)
 
 ---
 
@@ -238,3 +239,53 @@ Response:
 5. Daily loss / drawdown halts block new entries.
 6. Default mode is paper; live requires explicit flag.
 7. Every unhandled exception → CRITICAL alert → graceful unwind → halt.
+
+---
+
+## Live Bring-up Procedure
+
+Phased rollout with hard gates. Do not skip a phase.
+
+### Prerequisites (all phases)
+- API keys: trade-only, withdrawals disabled, IP allowlisted to the host egress IP (`10-trading-safety.md` Rules 1–2)
+- `.env` set: `MODE`, `BYBIT_API_KEY`, `BYBIT_API_SECRET`, `BYBIT_TESTNET`, `DB_URL`
+- Migrations applied: `uv run python -m trading.cli migrate`
+- `:9090/metrics` reachable; Grafana dashboard imported
+
+### Phase 1 — Testnet pass (minimum 7 days)
+Run in `MODE=testnet` with real test funds. Criteria to exit:
+- No unhandled exceptions / no `tick_failed` in 7 days
+- No naked leg after any tick (equity curve monotonic within fees/funding)
+- Every scheduled CRITICAL alert fired correctly (heartbeat stale >5min)
+- Reconcile matches exchange at end of each day
+
+```bash
+MODE=testnet uv run python -m trading.cli run
+```
+
+### Phase 2 — $500 live (minimum 3 days)
+Switch to `MODE=live` with `--confirm-live`. `live_first_notional` caps the first order at $500
+(`src/trading/config.py:65`). Criteria to exit Phase 2:
+- 3 consecutive days with no unhandled exception
+- Realized PnL within backtest expectation (within ±2σ)
+- No position left open unintentionally
+
+```bash
+MODE=live uv run python -m trading.cli run --confirm-live
+```
+
+### Phase 3 — 14-day minimum size (minimum 14 days)
+Keep `live_first_notional` cap ($500) for a minimum of 14 live trading days.
+Monitor: funding captured vs fees paid, max drawdown, time in market.
+
+### Phase 4 — Scale gate
+Only after 14 days with zero unhandled exceptions and drawdown within `drawdown_halt`:
+- Increase `live_first_notional` / normal sizing in steps
+- Each step requires 7 clean days before the next increase
+- Halt immediately on any `daily_loss` or `drawdown` breach
+
+### Rollback at any phase
+1. `flatten` to close all positions
+2. `clear-halt` only after root cause resolved
+3. Redeploy previous commit (`git checkout <good-commit>`)
+4. `migrate` (idempotent) and restart

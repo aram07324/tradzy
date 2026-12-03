@@ -13,6 +13,7 @@ from typing import Any
 
 from trading.alerts import alert_critical, alert_info
 from trading.config import settings
+from trading.db import HaltStateRepo, transaction
 from trading.exchange import Exchange, OrderParams, OrderSide, OrderType
 from trading.logging import get_logger
 
@@ -82,6 +83,20 @@ class KillSwitch:
                 **metadata,
             )
             await alert_critical(f"KILL SWITCH TRIGGERED: {reason.value} - {message}", **metadata)
+
+            # Persist halt state so it survives restart (Safety Rule 5).
+            try:
+                async with transaction() as conn:
+                    await HaltStateRepo.set(
+                        conn,
+                        halted=True,
+                        reason=reason.value,
+                        message=message,
+                        triggered_at=self._state.triggered_at,
+                        metadata=metadata,
+                    )
+            except Exception as e:  # noqa: BLE001
+                logger.exception("halt_state_persist_failed", error=str(e))
 
             for callback in self._callbacks:
                 try:

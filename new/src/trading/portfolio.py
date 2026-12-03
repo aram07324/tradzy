@@ -179,6 +179,16 @@ async def open_position(  # noqa: PLR0913,PLR0917
         )
     notional = size.notional
 
+    # Live-mode first-order cap (Safety Rule 4): never open larger than
+    # settings.live_first_notional in live mode.
+    if settings.mode.value == "live" and notional > settings.live_first_notional:
+        notional = settings.live_first_notional
+        logger.warning(
+            "live_first_notional_cap_applied",
+            symbol=symbol,
+            capped_notional=str(notional),
+        )
+
     # Exposure / position cap checks.
     if not check_exposure_cap(portfolio.total_notional() + notional).passed:
         return OpenPositionResult(

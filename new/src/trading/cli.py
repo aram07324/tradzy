@@ -12,7 +12,7 @@ import typer
 from rich.console import Console
 
 from trading.backtest import BacktestConfig, run_backtest
-from trading.config import settings
+from trading.config import Mode, settings
 from trading.db import close_pool, init_pool, run_migrations
 from trading.exchange import create_exchange
 from trading.killswitch import kill_switch
@@ -55,8 +55,25 @@ def migrate() -> None:
 
 
 @app.command()
-def run() -> None:
+def run(
+    confirm_live: Annotated[
+        bool,
+        typer.Option(
+            "--confirm-live",
+            help="Explicitly confirm starting in LIVE mode (REAL MONEY). Required when MODE=live.",
+        ),
+    ] = False,
+) -> None:
     """Run the trading loop."""
+    if settings.mode is Mode.LIVE and not confirm_live:
+        console.print(
+            "[red]Refusing to start in LIVE mode without --confirm-live.[/red]"
+        )
+        console.print(
+            "Re-run with: .venv\\Scripts\\python.exe -m trading.cli run --confirm-live"
+        )
+        sys.exit(2)
+
     console.print(f"[bold]Starting trading loop in {settings.mode.value} mode[/bold]")
     console.print(f"Symbols: {', '.join(settings.symbols)}")
 

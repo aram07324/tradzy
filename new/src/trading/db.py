@@ -671,3 +671,45 @@ class RawMarketDataRepo:
                 symbol,
             )
         return RawMarketDataRow(**dict(row)) if row else None
+
+
+@dataclass(frozen=True, slots=True)
+class HaltStateRow:
+    id: int
+    halted: bool
+    reason: str | None
+    message: str | None
+    triggered_at: Any
+    metadata: dict[str, Any] | None
+    updated_at: Any
+
+
+class HaltStateRepo:
+    """Repository for halt_state table (Safety Rule 5: halt survives restart)."""
+
+    @staticmethod
+    async def get(conn: asyncpg.Connection) -> HaltStateRow | None:
+        row = await conn.fetchrow("SELECT * FROM halt_state WHERE id = 1")
+        return HaltStateRow(**dict(row)) if row else None
+
+    @staticmethod
+    async def set(
+        conn: asyncpg.Connection,
+        *,
+        halted: bool,
+        reason: str | None,
+        message: str | None,
+        triggered_at: Any,
+        metadata: dict[str, Any] | None,
+    ) -> HaltStateRow:
+        row = await conn.fetchrow(
+            """
+            UPDATE halt_state
+            SET halted = $1, reason = $2, message = $3, triggered_at = $4,
+                metadata = $5, updated_at = NOW()
+            WHERE id = 1
+            RETURNING *
+            """,
+            halted, reason, message, triggered_at, metadata,
+        )
+        return HaltStateRow(**dict(row))

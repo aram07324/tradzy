@@ -10,6 +10,7 @@ from trading.alerts import alert_critical, alert_info
 from trading.config import settings
 from trading.data import MarketData, calculate_mid, calculate_spread_bps
 from trading.db import (
+    HaltStateRepo,
     HeartbeatsRepo,
     close_pool,
     init_pool,
@@ -17,7 +18,7 @@ from trading.db import (
 )
 from trading.exchange import create_exchange
 from trading.execution import close_hedge
-from trading.killswitch import HaltReason, kill_switch
+from trading.killswitch import HaltReason, HaltState, kill_switch
 from trading.logging import get_logger
 from trading.portfolio import Portfolio, manage_position, open_position
 from trading.risk import (
@@ -51,6 +52,23 @@ class TradingLoop:
 
         await init_pool()
         await self.exchange.connect()
+
+        # Restore persisted halt state so a halt survives restart (Safety Rule 5).
+        async with transaction() as conn:
+            row = await HaltStateRepo.get(conn)
+        if row is not None and row.halted:
+            kill_switch._state = HaltState(  # noqa: SLF001
+                halted=True,
+                reason=HaltReason(row.reason) if row.reason else None,
+                message=row.message or "",
+                triggered_at=row.triggered_at,
+                metadata=row.metadata or {},
+            )
+            logger.warning(
+                "halt_state_restored",
+                reason=kill_switch._state.reason.value if kill_switch._state.reason else None,
+                message=kill_switch._state.message,
+            )
 
         # Initial reconciliation
         await self.reconcile()

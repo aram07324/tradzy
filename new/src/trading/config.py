@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     daily_loss_halt: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.02")
     drawdown_halt: Annotated[Decimal, Field(gt=0, le=1)] = Decimal("0.10")
 
+    # Live bring-up safeguards
+    live_first_notional: Annotated[Decimal, Field(gt=0)] = Decimal("500")
+    confirm_live: bool = False
+
     # Database
     db_url: PostgresDsn
 
